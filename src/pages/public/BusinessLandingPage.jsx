@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { 
   Sparkles, Coffee, ArrowRight, 
@@ -7,15 +7,15 @@ import {
 import { api } from '../../api/client';
 import { PerkMitraLogo } from '../../components/common/PerkMitraLogo';
 
-export const BusinessLandingPage: React.FC = () => {
-  const { slug } = useParams<{ slug: string }>();
+export const BusinessLandingPage = () => {
+  const { slug } = useParams();
   const navigate = useNavigate();
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleJoin = async (e: React.FormEvent) => {
+  const handleJoin = async (e) => {
     e.preventDefault();
     if (!phone) return;
     try {
@@ -23,7 +23,7 @@ export const BusinessLandingPage: React.FC = () => {
       const card = await api.public.enrollCustomer({
         businessId: 'b-001',
         fullName: fullName || 'VIP Guest',
-        phone
+        phone,
       });
       navigate(`/b/${slug || 'bliss-cafe'}/card/${card.id}`);
     } catch {

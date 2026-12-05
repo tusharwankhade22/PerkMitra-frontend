@@ -1,25 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { 
   Users, Award, Gift, TrendingUp, 
   Printer, ArrowUpRight, Sparkles, Clock, Store
 } from 'lucide-react';
-import type { DashboardMetrics, StampEvent } from '../../types';
 import { api } from '../../api/client';
 import { PerkMitraLogo } from '../../components/common/PerkMitraLogo';
 
-export const OwnerDashboardPage: React.FC = () => {
-  const [metrics, setMetrics] = useState<DashboardMetrics>({
+export const OwnerDashboardPage = () => {
+  const [metrics, setMetrics] = useState({
     totalCustomers: 1248,
     stampsIssuedThisMonth: 4890,
     rewardsRedeemedThisMonth: 342,
     activeCampaignName: 'Coffee Lovers VIP Perk',
     stampsRequired: 8,
-    rewardDescription: '1 Free Artisan Coffee or Specialty Pastry'
+    rewardDescription: '1 Free Artisan Coffee or Specialty Pastry',
   });
 
-  const [activities, setActivities] = useState<StampEvent[]>([
+  const [activities, setActivities] = useState([
     { id: '1', businessId: 'b-001', loyaltyCardId: 'c-1', customerName: 'Rahul Sharma', branchName: 'MG Road Main', issuedByUserName: 'Amit Cashier', eventType: 'ISSUED', stampDelta: 1, idempotencyKey: 'k1', createdAt: '10 mins ago' },
     { id: '2', businessId: 'b-001', loyaltyCardId: 'c-2', customerName: 'Priya Patel', branchName: 'MG Road Main', issuedByUserName: 'Neha Barista', eventType: 'ISSUED', stampDelta: 1, idempotencyKey: 'k2', createdAt: '25 mins ago' },
     { id: '3', businessId: 'b-001', loyaltyCardId: 'c-3', customerName: 'Vikram Mehta', branchName: 'Koramangala Hub', issuedByUserName: 'Amit Cashier', eventType: 'ISSUED', stampDelta: 1, idempotencyKey: 'k3', createdAt: '1 hour ago' },

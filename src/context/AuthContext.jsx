@@ -1,17 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import type { User, AppUserRole } from '../types';
+import { useState, useEffect } from 'react';
 import { api } from '../api/client';
 import { AuthContext } from './authContextDef';
 import { TEST_ACCOUNTS } from './testAccounts';
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('perkmitra_token'));
-  const [user, setUser] = useState<User | null>(() => {
+export const AuthProvider = ({ children }) => {
+  const [token, setToken] = useState(() => localStorage.getItem('perkmitra_token'));
+  const [user, setUser] = useState(() => {
     const saved = localStorage.getItem('perkmitra_active_user');
     return saved ? JSON.parse(saved) : null;
   });
 
-  const role: AppUserRole | null = user?.role ?? null;
+  const role = user?.role ?? null;
   const isAuthenticated = Boolean(user && token);
 
   useEffect(() => {
@@ -22,10 +21,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [user]);
 
-  const login = async (email: string, password: string): Promise<User> => {
+  const login = async (email, password) => {
     const cleanEmail = email.trim().toLowerCase();
-
-    // First check local test accounts cleanly if backend is offline or for instant demo testing
     const matchedTest = TEST_ACCOUNTS.find((acc) => acc.email.toLowerCase() === cleanEmail);
 
     try {
@@ -46,8 +43,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const registerLocalFallback = (fullName: string, email: string): User => {
-    const newOwner: User = {
+  const registerLocalFallback = (fullName, email) => {
+    const newOwner = {
       id: 'u-' + Date.now(),
       fullName: fullName || 'Cafe Owner',
       email: email.trim().toLowerCase(),

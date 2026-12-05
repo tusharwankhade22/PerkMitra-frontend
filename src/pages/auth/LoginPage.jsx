@@ -1,15 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import { getHomePathForRole } from '../../context/testAccounts';
-import { Mail, Lock, ArrowRight, Eye, EyeOff, Play, AlertCircle } from 'lucide-react';
+import { Mail, Lock, ArrowRight, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { PerkMitraLogo } from '../../components/common/PerkMitraLogo';
 
-interface LoginPageProps {
-  onReplayIntro?: () => void;
-}
-
-export const LoginPage: React.FC<LoginPageProps> = ({ onReplayIntro }) => {
+export const LoginPage = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -17,16 +13,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onReplayIntro }) => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
     try {
       const loggedInUser = await login(email, password);
       navigate(getHomePathForRole(loggedInUser.role));
-    } catch (err: unknown) {
+    } catch (err) {
       setError(err instanceof Error ? err.message : 'Invalid email or password.');
     } finally {
       setLoading(false);
@@ -39,27 +35,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onReplayIntro }) => {
       <div className="absolute -top-24 -left-24 w-80 h-80 bg-emerald-200/40 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-amber-200/30 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Brand Header */}
-      <div className="text-center mb-7 relative z-10">
+      {/* Animated Brand Logo Header */}
+      <div className="text-center mb-7 relative z-10 animate-fade-slide-in">
         <div className="inline-flex justify-center mb-2">
           <PerkMitraLogo size="lg" showTagline />
         </div>
         <p className="text-xs text-slate-500 font-medium mt-1">
           Digital Loyalty &amp; Rewards Platform for Local Businesses
         </p>
-        {onReplayIntro && (
-          <button
-            type="button"
-            onClick={onReplayIntro}
-            className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 hover:text-emerald-800 cursor-pointer"
-          >
-            <Play className="w-3 h-3 fill-current" /> Replay Entry Animation
-          </button>
-        )}
       </div>
 
       {/* Centered Clean Login Card */}
-      <div className="w-full max-w-md glossy-card p-6 sm:p-8 shadow-xl relative z-10">
+      <div className="w-full max-w-md glossy-card p-6 sm:p-8 shadow-xl relative z-10 animate-fade-slide-in">
         <h2 className="text-xl font-extrabold text-emerald-950 mb-1">
           Welcome Back
         </h2>

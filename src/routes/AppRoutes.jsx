@@ -1,4 +1,3 @@
-import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { getHomePathForRole } from '../context/testAccounts';
@@ -16,11 +15,7 @@ import { StaffManagerPage } from '../pages/owner/StaffManagerPage';
 import { CustomerDirectoryPage } from '../pages/owner/CustomerDirectoryPage';
 import { AuditLogsPage } from '../pages/owner/AuditLogsPage';
 
-interface AppRoutesProps {
-  onReplayIntro?: () => void;
-}
-
-export const AppRoutes: React.FC<AppRoutesProps> = ({ onReplayIntro }) => {
+export const AppRoutes = () => {
   const { isAuthenticated, role } = useAuth();
 
   const homePath = isAuthenticated && role ? getHomePathForRole(role) : '/login';
@@ -29,7 +24,7 @@ export const AppRoutes: React.FC<AppRoutesProps> = ({ onReplayIntro }) => {
     <div className="min-h-screen bg-[#F3FCF7] text-slate-900 flex flex-col">
       {isAuthenticated && <Navbar />}
 
-      <main className="flex-1">
+      <main className="flex-1 animate-fade-slide-in" key={role || 'guest'}>
         <Routes>
           {/* Entry route redirects to Login if signed out, or user's role home if signed in */}
           <Route path="/" element={<Navigate to={homePath} replace />} />
@@ -41,7 +36,7 @@ export const AppRoutes: React.FC<AppRoutesProps> = ({ onReplayIntro }) => {
               isAuthenticated && role ? (
                 <Navigate to={getHomePathForRole(role)} replace />
               ) : (
-                <LoginPage onReplayIntro={onReplayIntro} />
+                <LoginPage />
               )
             }
           />

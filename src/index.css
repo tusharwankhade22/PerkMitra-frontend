@@ -96,7 +96,7 @@
   animation: pulse-glow 2s infinite;
 }
 
-/* Entry Splash & Micro-Animations */
+/* Logo & Page Entrance Animations */
 @keyframes pulse-glow {
   0%, 100% {
     box-shadow: 0 0 15px rgba(255, 184, 0, 0.55);
@@ -108,17 +108,14 @@
   }
 }
 
-@keyframes stamp-drop {
+@keyframes logo-enter {
   0% {
     opacity: 0;
-    transform: scale(1.85) rotate(-14deg) translateY(-24px);
+    transform: scale(0.75) rotate(-8deg) translateY(-10px);
   }
-  55% {
+  60% {
     opacity: 1;
-    transform: scale(0.92) rotate(3deg) translateY(3px);
-  }
-  78% {
-    transform: scale(1.06) rotate(-1deg) translateY(-2px);
+    transform: scale(1.06) rotate(2deg) translateY(2px);
   }
   100% {
     opacity: 1;
@@ -126,21 +123,45 @@
   }
 }
 
-@keyframes ripple-expand {
-  0% {
-    transform: scale(0.5);
-    opacity: 0.75;
+@keyframes logo-float {
+  0%, 100% {
+    transform: translateY(0px);
   }
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
+  50% {
+    transform: translateY(-3px);
   }
 }
 
-@keyframes float-up {
+@keyframes star-twinkle {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    filter: drop-shadow(0 0 2px rgba(255, 184, 0, 0.5));
+  }
+  50% {
+    transform: scale(1.18) rotate(12deg);
+    filter: drop-shadow(0 0 7px rgba(255, 184, 0, 0.95));
+  }
+}
+
+@keyframes steam-rise {
+  0% {
+    opacity: 0.35;
+    transform: translateY(2px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+  100% {
+    opacity: 0.35;
+    transform: translateY(2px);
+  }
+}
+
+@keyframes fade-slide-in {
   0% {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(10px);
   }
   100% {
     opacity: 1;
@@ -148,31 +169,24 @@
   }
 }
 
-@keyframes progress-fill {
-  0% {
-    width: 0%;
-  }
-  100% {
-    width: 100%;
-  }
+.animate-logo-enter {
+  animation: logo-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards, logo-float 4s ease-in-out 0.8s infinite;
 }
 
-.animate-stamp-drop {
-  animation: stamp-drop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.animate-star-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-twinkle 2.6s ease-in-out infinite;
 }
 
-.animate-ripple-expand {
-  animation: ripple-expand 1.4s ease-out 0.35s infinite;
+.animate-steam-1 {
+  animation: steam-rise 2.4s ease-in-out infinite;
 }
 
-.animate-float-up {
-  animation: float-up 0.65s ease-out 0.45s both;
+.animate-steam-2 {
+  animation: steam-rise 2.4s ease-in-out 0.7s infinite;
 }
 
-.animate-float-up-delayed {
-  animation: float-up 0.65s ease-out 0.75s both;
-}
-
-.animate-progress-fill {
-  animation: progress-fill 2.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+.animate-fade-slide-in {
+  animation: fade-slide-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

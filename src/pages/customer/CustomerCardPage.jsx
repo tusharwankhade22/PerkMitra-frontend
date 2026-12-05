@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import confetti from 'canvas-confetti';
@@ -6,14 +6,13 @@ import {
   Sparkles, Star, Gift, 
   MapPin, MessageCircle, ArrowRight, ShieldCheck
 } from 'lucide-react';
-import type { LoyaltyCard } from '../../types';
 import { api } from '../../api/client';
 import { PerkMitraLogo } from '../../components/common/PerkMitraLogo';
 
-export const CustomerCardPage: React.FC = () => {
-  const { cardId } = useParams<{ cardId: string }>();
+export const CustomerCardPage = () => {
+  const { cardId } = useParams();
 
-  const [card, setCard] = useState<LoyaltyCard>({
+  const [card, setCard] = useState({
     id: cardId || 'card-1',
     businessId: 'b-001',
     campaignId: 'c-001',
@@ -25,7 +24,7 @@ export const CustomerCardPage: React.FC = () => {
     stampsRequired: 8,
     stampsEarned: 6,
     status: 'ACTIVE',
-    issuedAt: new Date().toISOString()
+    issuedAt: new Date().toISOString(),
   });
 
   useEffect(() => {
@@ -56,7 +55,7 @@ export const CustomerCardPage: React.FC = () => {
         particleCount: 80,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ['#10B981', '#FFB800', '#FFFFFF']
+        colors: ['#10B981', '#FFB800', '#FFFFFF'],
       });
     }
   }, [isRewardReady]);

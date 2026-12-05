@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import { Store, Mail, Lock, User, ArrowRight } from 'lucide-react';
 import { api } from '../../api/client';
 import { PerkMitraLogo } from '../../components/common/PerkMitraLogo';
 
-export const RegisterPage: React.FC = () => {
+export const RegisterPage = () => {
   const { login, registerLocalFallback } = useAuth();
   const navigate = useNavigate();
 
@@ -16,12 +16,12 @@ export const RegisterPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleNameChange = (val: string) => {
+  const handleNameChange = (val) => {
     setBusinessName(val);
     setBusinessSlug(val.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''));
   };
 
-  const handleRegister = async (e: React.FormEvent) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
@@ -30,7 +30,7 @@ export const RegisterPage: React.FC = () => {
         email,
         password,
         businessName,
-        businessSlug: businessSlug || 'my-shop'
+        businessSlug: businessSlug || 'my-shop',
       });
       await login(email, password);
     } catch {

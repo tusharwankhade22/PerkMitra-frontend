@@ -1,16 +1,16 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import { LogOut, Menu, X, Award, Smartphone } from 'lucide-react';
 import { PerkMitraLogo } from '../common/PerkMitraLogo';
 
-export const Navbar: React.FC = () => {
+export const Navbar = () => {
   const { user, role, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path) => location.pathname === path;
 
   const handleLogout = () => {
     logout();

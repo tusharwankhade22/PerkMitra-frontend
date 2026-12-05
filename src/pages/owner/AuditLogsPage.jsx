@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { ShieldCheck, Clock } from 'lucide-react';
-import type { AuditLog } from '../../types';
 import { api } from '../../api/client';
 
-export const AuditLogsPage: React.FC = () => {
-  const [logs, setLogs] = useState<AuditLog[]>([
+export const AuditLogsPage = () => {
+  const [logs, setLogs] = useState([
     { id: 'al-1', action: 'CAMPAIGN_ACTIVATED', entityType: 'CAMPAIGN', actorName: 'Kavita Deshmukh (Owner)', timestamp: '2026-11-28 10:15:22', ipAddress: '103.21.24.11' },
     { id: 'al-2', action: 'STAMP_ISSUED', entityType: 'STAMP_EVENT', actorName: 'Amit Cashier (Staff)', timestamp: '2026-11-28 14:30:45', ipAddress: '103.21.24.89' },
     { id: 'al-3', action: 'REWARD_REDEEMED', entityType: 'REWARD', actorName: 'Neha Barista (Staff)', timestamp: '2026-11-28 16:45:10', ipAddress: '103.21.24.90' },

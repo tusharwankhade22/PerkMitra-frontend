@@ -1,30 +1,19 @@
-import React from 'react';
-
-interface PerkMitraLogoProps {
-  size?: 'sm' | 'md' | 'lg' | 'xl';
-  showTagline?: boolean;
-  iconOnly?: boolean;
-  animated?: boolean;
-}
-
 /**
- * Bespoke PerkMitra Brand Logo:
- * Crafted specifically for cafes, bakeries & local shops:
- * - Fresh vibrant light-emerald stamp seal badge
- * - Steaming artisan coffee cup merged with a crisp loyalty stamp ring
- * - Radiant Golden Star reward spark above the steam
+ * Bespoke PerkMitra Brand Logo with built-in attractive animations:
+ * - Entrance stamp-bounce & gentle floating motion on the badge
+ * - Rising coffee steam wisps
+ * - Twinkling 4-point Golden Loyalty Star burst
  */
-export const PerkMitraLogo: React.FC<PerkMitraLogoProps> = ({
+export const PerkMitraLogo = ({
   size = 'md',
   showTagline = false,
   iconOnly = false,
-  animated = false,
 }) => {
   const iconDimensions =
     size === 'xl'
       ? 'w-24 h-24'
       : size === 'lg'
-        ? 'w-14 h-14'
+        ? 'w-16 h-16'
         : size === 'sm'
           ? 'w-9 h-9'
           : 'w-11 h-11';
@@ -43,17 +32,18 @@ export const PerkMitraLogo: React.FC<PerkMitraLogoProps> = ({
 
   return (
     <div className={`inline-flex items-center gap-3 group select-none ${size === 'xl' ? 'flex-col text-center gap-4' : ''}`}>
-      {/* Custom Domain SVG Emblem */}
+      {/* Custom Domain SVG Emblem with Live Micro-Animations */}
       <div
-        className={`${iconDimensions} relative shrink-0 transition-transform duration-300 group-hover:scale-105 ${
-          animated ? 'animate-stamp-drop' : ''
-        }`}
+        className={`${iconDimensions} relative shrink-0 animate-logo-enter transition-transform duration-300 group-hover:scale-105`}
       >
+        {/* Soft Radiant Mint Halo behind Logo */}
+        <div className="absolute inset-1 rounded-2xl bg-emerald-300/35 blur-md pointer-events-none" />
+
         <svg
           viewBox="0 0 80 80"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-full drop-shadow-md"
+          className="relative w-full h-full drop-shadow-md"
           aria-hidden="true"
         >
           <defs>
@@ -61,10 +51,6 @@ export const PerkMitraLogo: React.FC<PerkMitraLogoProps> = ({
               <stop offset="0%" stopColor="#34D399" />
               <stop offset="55%" stopColor="#10B981" />
               <stop offset="100%" stopColor="#059669" />
-            </linearGradient>
-            <linearGradient id="pmMintGlow" x1="12" y1="10" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#ECFDF5" />
-              <stop offset="100%" stopColor="#D1FAE5" />
             </linearGradient>
             <linearGradient id="pmGoldStar" x1="48" y1="4" x2="74" y2="28" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#FFE566" />
@@ -129,28 +115,29 @@ export const PerkMitraLogo: React.FC<PerkMitraLogoProps> = ({
             fill="#FFB800"
           />
 
-          {/* Gentle Coffee Steam Swirls */}
+          {/* Animated Coffee Steam Swirls */}
           <path
             d="M29 31.5C29 28.5 31.5 27.5 31.5 24.5"
             stroke="#FFFFFF"
             strokeWidth="2.4"
             strokeLinecap="round"
-            strokeOpacity="0.9"
+            className="animate-steam-1"
           />
           <path
             d="M36 31C36 27.5 39 26.5 39 23"
             stroke="#FFE566"
             strokeWidth="2.4"
             strokeLinecap="round"
+            className="animate-steam-2"
           />
 
-          {/* Radiant 4-Point Golden Loyalty Star Burst (Top Right) */}
+          {/* Animated Radiant 4-Point Golden Loyalty Star Burst */}
           <path
             d="M62 4L65.4 13.6L75 17L65.4 20.4L62 30L58.6 20.4L49 17L58.6 13.6L62 4Z"
             fill="url(#pmGoldStar)"
-            className="origin-[62px_17px] transition-transform duration-500 group-hover:rotate-45 group-hover:scale-110"
+            className="animate-star-twinkle"
           />
-          <circle cx="71" cy="29" r="2.6" fill="#FFB800" />
+          <circle cx="71" cy="29" r="2.6" fill="#FFB800" className="animate-pulse" />
         </svg>
       </div>
 
@@ -160,7 +147,7 @@ export const PerkMitraLogo: React.FC<PerkMitraLogoProps> = ({
           <div className={`${textSize} font-extrabold tracking-tight flex items-center ${size === 'xl' ? 'justify-center' : ''}`}>
             <span className="text-emerald-900">Perk</span>
             <span className="text-emerald-500">Mitra</span>
-            <span className="ml-1 inline-block w-2 h-2 rounded-full bg-[#FFB800] self-start mt-1" />
+            <span className="ml-1 inline-block w-2 h-2 rounded-full bg-[#FFB800] self-start mt-1 animate-pulse" />
           </div>
           {showTagline && (
             <span className={`${taglineSize} font-bold tracking-widest uppercase mt-1 text-emerald-600`}>

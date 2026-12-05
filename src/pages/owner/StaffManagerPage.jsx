@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { UserPlus, Shield, CheckCircle2, Mail, MapPin } from 'lucide-react';
-import type { BusinessMember } from '../../types';
 import { api } from '../../api/client';
 
-export const StaffManagerPage: React.FC = () => {
-  const [staffList, setStaffList] = useState<BusinessMember[]>([
+export const StaffManagerPage = () => {
+  const [staffList, setStaffList] = useState([
     { id: '1', businessId: 'b-001', userId: 'u-1', fullName: 'Kavita Deshmukh', email: 'kavita@blisscafe.com', role: 'BUSINESS_OWNER', status: 'ACTIVE', branchName: 'MG Road Main' },
     { id: '2', businessId: 'b-001', userId: 'u-2', fullName: 'Amit Cashier', email: 'amit@blisscafe.com', role: 'STAFF', status: 'ACTIVE', branchName: 'MG Road Main' },
     { id: '3', businessId: 'b-001', userId: 'u-3', fullName: 'Neha Barista', email: 'neha@blisscafe.com', role: 'STAFF', status: 'ACTIVE', branchName: 'Koramangala Hub' },
@@ -28,7 +27,7 @@ export const StaffManagerPage: React.FC = () => {
     loadStaff();
   }, []);
 
-  const handleInvite = async (e: React.FormEvent) => {
+  const handleInvite = async (e) => {
     e.preventDefault();
     if (!fullName || !email) return;
     try {
@@ -36,7 +35,7 @@ export const StaffManagerPage: React.FC = () => {
       const newMember = await api.owner.inviteStaffMember({
         fullName,
         email,
-        role: 'STAFF'
+        role: 'STAFF',
       });
       setStaffList([...staffList, newMember]);
     } catch {
@@ -48,7 +47,7 @@ export const StaffManagerPage: React.FC = () => {
         email,
         role: 'STAFF',
         status: 'ACTIVE',
-        branchName
+        branchName,
       }]);
     } finally {
       setShowInviteModal(false);

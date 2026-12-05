@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Users, Search, Phone, Mail, Calendar } from 'lucide-react';
-import type { Customer } from '../../types';
 import { api } from '../../api/client';
 
-export const CustomerDirectoryPage: React.FC = () => {
+export const CustomerDirectoryPage = () => {
   const [search, setSearch] = useState('');
-  const [customers, setCustomers] = useState<Customer[]>([
+  const [customers, setCustomers] = useState([
     { id: '1', businessId: 'b-001', fullName: 'Rahul Sharma', phone: '9876543210', email: 'rahul@example.com', status: 'ACTIVE', createdAt: '2026-11-01' },
     { id: '2', businessId: 'b-001', fullName: 'Priya Patel', phone: '9876500001', email: 'priya@example.com', status: 'ACTIVE', createdAt: '2026-11-05' },
     { id: '3', businessId: 'b-001', fullName: 'Vikram Mehta', phone: '9876500002', email: 'vikram@example.com', status: 'ACTIVE', createdAt: '2026-11-10' },

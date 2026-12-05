@@ -1,17 +1,16 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { 
   Search, Award, QrCode, CheckCircle2, 
   Gift, UserCheck, RefreshCw, Smartphone
 } from 'lucide-react';
 import { useAuth } from '../../context/useAuth';
-import type { LoyaltyCard } from '../../types';
 import { api } from '../../api/client';
 
-export const StaffTerminalPage: React.FC = () => {
+export const StaffTerminalPage = () => {
   const { user } = useAuth();
 
   const [searchPhone, setSearchPhone] = useState('');
-  const [selectedCard, setSelectedCard] = useState<LoyaltyCard | null>({
+  const [selectedCard, setSelectedCard] = useState({
     id: 'card-1',
     businessId: 'b-001',
     campaignId: 'c-001',
@@ -23,16 +22,16 @@ export const StaffTerminalPage: React.FC = () => {
     stampsRequired: 8,
     stampsEarned: 6,
     status: 'ACTIVE',
-    issuedAt: '2026-11-01T10:05:00Z'
+    issuedAt: '2026-11-01T10:05:00Z',
   });
 
   const [issuing, setIssuing] = useState(false);
   const [redeeming, setRedeeming] = useState(false);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState(null);
   const [showRedeemModal, setShowRedeemModal] = useState(false);
   const [isCameraScannerOpen, setIsCameraScannerOpen] = useState(false);
 
-  const handleSearch = async (e: React.FormEvent) => {
+  const handleSearch = async (e) => {
     e.preventDefault();
     if (!searchPhone) return;
     try {
@@ -56,7 +55,7 @@ export const StaffTerminalPage: React.FC = () => {
       const res = await api.staff.issueStamp({
         cardId: selectedCard.id,
         idempotencyKey,
-        purchaseAmount: 250
+        purchaseAmount: 250,
       });
       const updatedCard = res.card;
       setSelectedCard(updatedCard);
@@ -64,7 +63,7 @@ export const StaffTerminalPage: React.FC = () => {
     } catch {
       const updatedCard = {
         ...selectedCard,
-        stampsEarned: selectedCard.stampsEarned + 1
+        stampsEarned: selectedCard.stampsEarned + 1,
       };
       setSelectedCard(updatedCard);
       setSuccessMessage(`★ 1 Stamp awarded to ${updatedCard.customerName}! Total: ${updatedCard.stampsEarned}/${updatedCard.stampsRequired}`);
@@ -84,7 +83,7 @@ export const StaffTerminalPage: React.FC = () => {
     } finally {
       setSelectedCard({
         ...selectedCard,
-        stampsEarned: 0
+        stampsEarned: 0,
       });
       setShowRedeemModal(false);
       setRedeeming(false);

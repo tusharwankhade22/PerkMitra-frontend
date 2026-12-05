@@ -1,13 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   Sparkles, Gift, CheckCircle2, 
   Star, Save, ShieldAlert
 } from 'lucide-react';
-import type { Campaign } from '../../types';
 import { api } from '../../api/client';
 
-export const CampaignManagerPage: React.FC = () => {
-  const [campaign, setCampaign] = useState<Campaign>({
+export const CampaignManagerPage = () => {
+  const [campaign, setCampaign] = useState({
     id: 'c-001',
     businessId: 'b-001',
     name: 'Coffee Lovers VIP Perk',
@@ -15,7 +14,7 @@ export const CampaignManagerPage: React.FC = () => {
     stampsRequired: 8,
     rewardDescription: '1 Free Artisan Coffee or Specialty Pastry',
     status: 'ACTIVE',
-    startAt: '2026-10-01T00:00:00Z'
+    startAt: '2026-10-01T00:00:00Z',
   });
 
   const [saving, setSaving] = useState(false);
@@ -33,15 +32,14 @@ export const CampaignManagerPage: React.FC = () => {
     loadCampaign();
   }, []);
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     try {
       setSaving(true);
       await api.owner.saveCampaign(campaign);
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
-    } catch (err: unknown) {
-      // Allow local preview save feedback if backend is offline
+    } catch (err) {
       console.warn('Saved campaign locally:', err);
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
@@ -110,7 +108,7 @@ export const CampaignManagerPage: React.FC = () => {
                   max="20"
                   required
                   value={campaign.stampsRequired}
-                  onChange={(e) => setCampaign({ ...campaign, stampsRequired: parseInt(e.target.value) || 8 })}
+                  onChange={(e) => setCampaign({ ...campaign, stampsRequired: parseInt(e.target.value, 10) || 8 })}
                   className="w-32 bg-emerald-50/40 border border-emerald-200 rounded-xl px-4 py-2.5 text-lg font-bold font-mono text-center text-emerald-700 focus:outline-none focus:border-emerald-500"
                 />
                 <div className="text-xs text-slate-500">

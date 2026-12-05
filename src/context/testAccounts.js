@@ -1,16 +1,4 @@
-import type { User, AppUserRole } from '../types';
-
-export interface TestAccount {
-  label: string;
-  description: string;
-  email: string;
-  password: string;
-  role: AppUserRole;
-  user: User;
-  homePath: string;
-}
-
-export const TEST_ACCOUNTS: TestAccount[] = [
+export const TEST_ACCOUNTS = [
   {
     label: 'Cafe Owner',
     description: 'Manage shop, campaigns, staff & analytics',
@@ -61,7 +49,7 @@ export const TEST_ACCOUNTS: TestAccount[] = [
   },
 ];
 
-export function getHomePathForRole(role?: AppUserRole): string {
+export function getHomePathForRole(role) {
   if (role === 'BUSINESS_OWNER') return '/dashboard';
   if (role === 'STAFF') return '/staff/terminal';
   if (role === 'CUSTOMER') return '/b/bliss-cafe/card/card-1';
