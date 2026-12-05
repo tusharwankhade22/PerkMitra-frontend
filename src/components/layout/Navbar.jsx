@@ -82,6 +82,16 @@ export const Navbar = () => {
                   Audit Logs
                 </Link>
                 <Link
+                  to="/dashboard/settings"
+                  className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-colors ${
+                    isActive('/dashboard/settings')
+                      ? 'bg-emerald-500 text-white shadow-sm'
+                      : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50'
+                  }`}
+                >
+                  Settings
+                </Link>
+                <Link
                   to="/staff/terminal"
                   className={`ml-2 px-3.5 py-1.5 rounded-xl text-xs font-bold border border-emerald-200 transition-colors flex items-center gap-1.5 ${
                     isActive('/staff/terminal')
@@ -185,6 +195,9 @@ export const Navbar = () => {
               </Link>
               <Link to="/dashboard/audit" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-emerald-50">
                 Audit Logs
+              </Link>
+              <Link to="/dashboard/settings" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-emerald-50">
+                Business Settings
               </Link>
               <Link to="/staff/terminal" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
                 Counter Terminal

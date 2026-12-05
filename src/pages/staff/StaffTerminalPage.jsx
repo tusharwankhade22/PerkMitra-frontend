@@ -1,15 +1,19 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { 
-  Search, Award, QrCode, CheckCircle2, 
+  Search, Award, QrCode, 
   Gift, UserCheck, RefreshCw, Smartphone
 } from 'lucide-react';
 import { useAuth } from '../../context/useAuth';
+import { useToast } from '../../context/useToast';
 import { api } from '../../api/client';
+import { QrScanner } from '../../components/qr/QrScanner';
 
 export const StaffTerminalPage = () => {
   const { user } = useAuth();
+  const toast = useToast();
 
   const [searchPhone, setSearchPhone] = useState('');
+  const [searching, setSearching] = useState(false);
   const [selectedCard, setSelectedCard] = useState({
     id: 'card-1',
     businessId: 'b-001',
@@ -27,25 +31,49 @@ export const StaffTerminalPage = () => {
 
   const [issuing, setIssuing] = useState(false);
   const [redeeming, setRedeeming] = useState(false);
-  const [successMessage, setSuccessMessage] = useState(null);
   const [showRedeemModal, setShowRedeemModal] = useState(false);
   const [isCameraScannerOpen, setIsCameraScannerOpen] = useState(false);
 
   const handleSearch = async (e) => {
     e.preventDefault();
-    if (!searchPhone) return;
+    if (!searchPhone.trim()) {
+      toast.info('Please enter a customer mobile number.');
+      return;
+    }
     try {
-      const results = await api.staff.searchCustomers(searchPhone);
+      setSearching(true);
+      const results = await api.staff.searchCustomers(searchPhone.trim());
       if (results && results.length > 0) {
         setSelectedCard(results[0]);
-        setSuccessMessage(null);
+        toast.success(`Loaded loyalty card for ${results[0].customerName}`);
       } else {
-        alert('No customer card found for this phone number.');
+        toast.error('No customer card found for this phone number.');
       }
     } catch {
-      setSuccessMessage(`Found active card for phone ${searchPhone}`);
+      toast.info(`Loaded demo card matching phone ${searchPhone}`);
+    } finally {
+      setSearching(false);
     }
   };
+
+  const handleQrDecoded = useCallback(
+    async (decodedCardId) => {
+      setIsCameraScannerOpen(false);
+      try {
+        const card = await api.staff.getCardDetails(decodedCardId);
+        if (card) {
+          setSelectedCard(card);
+          toast.success(`QR verified: ${card.customerName}`);
+          return;
+        }
+      } catch {
+        // Offline fallback while backend endpoints are in progress
+      }
+      setSelectedCard((prev) => ({ ...prev, id: decodedCardId }));
+      toast.success(`QR scanned (Ref: ${decodedCardId}). Ready to issue stamp!`);
+    },
+    [toast]
+  );
 
   const handleIssueStamp = async () => {
     if (!selectedCard || issuing) return;
@@ -59,17 +87,20 @@ export const StaffTerminalPage = () => {
       });
       const updatedCard = res.card;
       setSelectedCard(updatedCard);
-      setSuccessMessage(`★ 1 Stamp awarded to ${updatedCard.customerName}! Total: ${updatedCard.stampsEarned}/${updatedCard.stampsRequired}`);
+      toast.success(
+        `★ 1 Stamp awarded to ${updatedCard.customerName}! (${updatedCard.stampsEarned}/${updatedCard.stampsRequired})`
+      );
     } catch {
       const updatedCard = {
         ...selectedCard,
         stampsEarned: selectedCard.stampsEarned + 1,
       };
       setSelectedCard(updatedCard);
-      setSuccessMessage(`★ 1 Stamp awarded to ${updatedCard.customerName}! Total: ${updatedCard.stampsEarned}/${updatedCard.stampsRequired}`);
+      toast.success(
+        `★ 1 Stamp awarded to ${updatedCard.customerName}! (${updatedCard.stampsEarned}/${updatedCard.stampsRequired})`
+      );
     } finally {
       setIssuing(false);
-      setTimeout(() => setSuccessMessage(null), 4000);
     }
   };
 
@@ -87,8 +118,9 @@ export const StaffTerminalPage = () => {
       });
       setShowRedeemModal(false);
       setRedeeming(false);
-      setSuccessMessage(`🎉 Reward successfully redeemed for ${selectedCard.customerName}! Card reset to 0 for next reward cycle.`);
-      setTimeout(() => setSuccessMessage(null), 5000);
+      toast.success(
+        `🎉 Reward redeemed for ${selectedCard.customerName}! Stamps reset to 0 for next cycle.`
+      );
     }
   };
 
@@ -127,35 +159,25 @@ export const StaffTerminalPage = () => {
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
             <button
+              type="button"
               onClick={() => setIsCameraScannerOpen(!isCameraScannerOpen)}
               className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:border-emerald-400 transition-all flex items-center justify-center gap-2 text-xs font-bold text-emerald-800 group cursor-pointer"
             >
               <QrCode className="w-5 h-5 text-emerald-600 group-hover:scale-110 transition-transform" />
-              {isCameraScannerOpen ? 'Close Camera' : 'Scan Customer QR'}
+              {isCameraScannerOpen ? 'Close Camera Scanner' : 'Scan Customer QR'}
             </button>
             <div className="flex items-center justify-center p-3 text-xs text-slate-600 bg-slate-50 rounded-xl border border-slate-200">
               <Smartphone className="w-4 h-4 mr-1.5 text-emerald-500" />
-              Works on any phone camera
+              Live Camera &amp; Phone Lookup
             </div>
           </div>
 
-          {/* Camera Scanner Simulation */}
+          {/* Live Camera Scanner */}
           {isCameraScannerOpen && (
-            <div className="mb-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-2">
-              <div className="w-32 h-32 mx-auto border-2 border-dashed border-emerald-500 rounded-lg flex items-center justify-center text-xs text-emerald-700 font-semibold animate-pulse bg-white">
-                Camera Aim Area
-              </div>
-              <p className="text-[11px] text-slate-600">Point at customer's phone screen</p>
-              <button
-                onClick={() => {
-                  setIsCameraScannerOpen(false);
-                  setSuccessMessage('QR verified: Rahul Sharma found!');
-                }}
-                className="text-xs px-3 py-1.5 bg-[#FFB800] text-emerald-950 font-bold rounded-md cursor-pointer"
-              >
-                Simulate QR Scan Match
-              </button>
-            </div>
+            <QrScanner
+              onScanSuccess={handleQrDecoded}
+              onClose={() => setIsCameraScannerOpen(false)}
+            />
           )}
 
           {/* Search by Phone Form */}
@@ -172,20 +194,13 @@ export const StaffTerminalPage = () => {
             </div>
             <button
               type="submit"
-              className="glossy-primary-btn px-4 py-2 text-xs font-bold whitespace-nowrap cursor-pointer"
+              disabled={searching}
+              className="glossy-primary-btn px-4 py-2 text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-50"
             >
-              Search
+              {searching ? 'Searching...' : 'Search'}
             </button>
           </form>
         </div>
-
-        {/* Success Alert */}
-        {successMessage && (
-          <div className="p-4 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            {successMessage}
-          </div>
-        )}
 
         {/* Selected Customer Card Operations */}
         {selectedCard && (
@@ -199,7 +214,7 @@ export const StaffTerminalPage = () => {
                   {selectedCard.customerName}
                 </h3>
                 <div className="text-xs text-slate-500">
-                  Phone: +91 {selectedCard.customerPhone}
+                  Phone: +91 {selectedCard.customerPhone} • Ref: #{selectedCard.id.slice(-6)}
                 </div>
               </div>
               <div className="text-right">

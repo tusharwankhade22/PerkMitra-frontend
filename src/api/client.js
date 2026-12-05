@@ -130,6 +130,26 @@ export const api = {
       });
       return res.data;
     },
+    async getBusinessProfile() {
+      const res = await apiClient.get('/owner/business');
+      return res.data;
+    },
+    async updateBusinessProfile(data) {
+      const res = await apiClient.put('/owner/business', data);
+      return res.data;
+    },
+    async getBranches() {
+      const res = await apiClient.get('/owner/branches');
+      return res.data;
+    },
+    async createBranch(data) {
+      const res = await apiClient.post('/owner/branches', data);
+      return res.data;
+    },
+    async getSocialLinks() {
+      const res = await apiClient.get('/owner/social-links');
+      return res.data;
+    },
     async updateSocialLinks(links) {
       const res = await apiClient.put('/owner/social-links', links);
       return res.data;

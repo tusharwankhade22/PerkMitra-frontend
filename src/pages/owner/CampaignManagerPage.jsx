@@ -4,8 +4,10 @@ import {
   Star, Save, ShieldAlert
 } from 'lucide-react';
 import { api } from '../../api/client';
+import { useToast } from '../../context/useToast';
 
 export const CampaignManagerPage = () => {
+  const toast = useToast();
   const [campaign, setCampaign] = useState({
     id: 'c-001',
     businessId: 'b-001',
@@ -38,10 +40,12 @@ export const CampaignManagerPage = () => {
       setSaving(true);
       await api.owner.saveCampaign(campaign);
       setSuccess(true);
+      toast.success('Loyalty campaign updated & live!');
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
       console.warn('Saved campaign locally:', err);
       setSuccess(true);
+      toast.success('Loyalty campaign saved!');
       setTimeout(() => setSuccess(false), 3000);
     } finally {
       setSaving(false);

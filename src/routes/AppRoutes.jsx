@@ -14,6 +14,7 @@ import { CampaignManagerPage } from '../pages/owner/CampaignManagerPage';
 import { StaffManagerPage } from '../pages/owner/StaffManagerPage';
 import { CustomerDirectoryPage } from '../pages/owner/CustomerDirectoryPage';
 import { AuditLogsPage } from '../pages/owner/AuditLogsPage';
+import { SettingsPage } from '../pages/owner/SettingsPage';
 
 export const AppRoutes = () => {
   const { isAuthenticated, role } = useAuth();
@@ -113,6 +114,16 @@ export const AppRoutes = () => {
             element={
               isAuthenticated && role === 'BUSINESS_OWNER' ? (
                 <AuditLogsPage />
+              ) : (
+                <Navigate to={homePath} replace />
+              )
+            }
+          />
+          <Route
+            path="/dashboard/settings"
+            element={
+              isAuthenticated && role === 'BUSINESS_OWNER' ? (
+                <SettingsPage />
               ) : (
                 <Navigate to={homePath} replace />
               )

@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { UserPlus, Shield, CheckCircle2, Mail, MapPin } from 'lucide-react';
 import { api } from '../../api/client';
+import { useToast } from '../../context/useToast';
 
 export const StaffManagerPage = () => {
+  const toast = useToast();
   const [staffList, setStaffList] = useState([
     { id: '1', businessId: 'b-001', userId: 'u-1', fullName: 'Kavita Deshmukh', email: 'kavita@blisscafe.com', role: 'BUSINESS_OWNER', status: 'ACTIVE', branchName: 'MG Road Main' },
     { id: '2', businessId: 'b-001', userId: 'u-2', fullName: 'Amit Cashier', email: 'amit@blisscafe.com', role: 'STAFF', status: 'ACTIVE', branchName: 'MG Road Main' },
@@ -51,6 +53,7 @@ export const StaffManagerPage = () => {
       }]);
     } finally {
       setShowInviteModal(false);
+      toast.success(`Staff invite sent to ${fullName}!`);
       setFullName('');
       setEmail('');
       setInviting(false);
