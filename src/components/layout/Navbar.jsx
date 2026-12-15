@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
+import {
+  ROLES,
+  isOwnerRole,
+  isManagerOrOwner,
+  getRoleLabel,
+  normalizeRole,
+} from '../../constants/roles';
 import { LogOut, Menu, X, Award, Smartphone } from 'lucide-react';
 import { PerkMitraLogo } from '../common/PerkMitraLogo';
 
@@ -10,6 +17,8 @@ export const Navbar = () => {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const normalizedRole = normalizeRole(role);
+  const isCafeTheme = isManagerOrOwner(normalizedRole);
   const isActive = (path) => location.pathname === path;
 
   const handleLogout = () => {
@@ -17,86 +26,90 @@ export const Navbar = () => {
     navigate('/login');
   };
 
+  const navLinkClass = (path) => {
+    if (isCafeTheme) {
+      return isActive(path)
+        ? 'bg-gradient-to-r from-[#F6C453] to-[#E08A2E] text-[#241208] shadow-sm font-bold'
+        : 'text-[#EBD6B9] hover:text-[#FFF8EE] hover:bg-white/10 font-semibold';
+    }
+    return isActive(path)
+      ? 'bg-emerald-500 text-white shadow-sm font-semibold'
+      : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 font-semibold';
+  };
+
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-emerald-100 shadow-sm">
+    <header
+      className={`sticky top-0 z-40 backdrop-blur-md transition-colors ${
+        isCafeTheme
+          ? 'bg-[#22130B]/95 border-b border-amber-400/20 shadow-lg font-cafe-sans'
+          : 'bg-white/95 border-b border-emerald-100 shadow-sm'
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          
           {/* Logo & Brand */}
           <Link to="/" className="flex items-center">
-            <PerkMitraLogo size="sm" showTagline />
+            <PerkMitraLogo
+              size="sm"
+              variant={isCafeTheme ? 'cafe' : 'default'}
+              showTagline
+            />
           </Link>
 
           {/* Desktop Navigation Links (Strictly Scoped to Logged-In Role) */}
           <nav className="hidden md:flex items-center gap-1">
-            {role === 'BUSINESS_OWNER' && (
+            {isManagerOrOwner(normalizedRole) && (
               <>
                 <Link
                   to="/dashboard"
-                  className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-colors ${
-                    isActive('/dashboard')
-                      ? 'bg-emerald-500 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50'
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-xl text-sm transition-colors ${navLinkClass('/dashboard')}`}
                 >
                   Dashboard
                 </Link>
-                <Link
-                  to="/dashboard/campaign"
-                  className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-colors ${
-                    isActive('/dashboard/campaign')
-                      ? 'bg-emerald-500 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50'
-                  }`}
-                >
-                  Campaign
-                </Link>
-                <Link
-                  to="/dashboard/staff"
-                  className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-colors ${
-                    isActive('/dashboard/staff')
-                      ? 'bg-emerald-500 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50'
-                  }`}
-                >
-                  Staff
-                </Link>
+                {isOwnerRole(normalizedRole) && (
+                  <>
+                    <Link
+                      to="/dashboard/campaign"
+                      className={`px-3.5 py-1.5 rounded-xl text-sm transition-colors ${navLinkClass('/dashboard/campaign')}`}
+                    >
+                      Campaign
+                    </Link>
+                    <Link
+                      to="/dashboard/staff"
+                      className={`px-3.5 py-1.5 rounded-xl text-sm transition-colors ${navLinkClass('/dashboard/staff')}`}
+                    >
+                      Staff
+                    </Link>
+                  </>
+                )}
                 <Link
                   to="/dashboard/customers"
-                  className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-colors ${
-                    isActive('/dashboard/customers')
-                      ? 'bg-emerald-500 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50'
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-xl text-sm transition-colors ${navLinkClass('/dashboard/customers')}`}
                 >
                   Customers
                 </Link>
-                <Link
-                  to="/dashboard/audit"
-                  className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-colors ${
-                    isActive('/dashboard/audit')
-                      ? 'bg-emerald-500 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50'
-                  }`}
-                >
-                  Audit Logs
-                </Link>
-                <Link
-                  to="/dashboard/settings"
-                  className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-colors ${
-                    isActive('/dashboard/settings')
-                      ? 'bg-emerald-500 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50'
-                  }`}
-                >
-                  Settings
-                </Link>
+                {isOwnerRole(normalizedRole) && (
+                  <>
+                    <Link
+                      to="/dashboard/audit"
+                      className={`px-3.5 py-1.5 rounded-xl text-sm transition-colors ${navLinkClass('/dashboard/audit')}`}
+                    >
+                      Audit Logs
+                    </Link>
+                    <Link
+                      to="/dashboard/settings"
+                      className={`px-3.5 py-1.5 rounded-xl text-sm transition-colors ${navLinkClass('/dashboard/settings')}`}
+                    >
+                      Settings
+                    </Link>
+                  </>
+                )}
                 <Link
                   to="/staff/terminal"
-                  className={`ml-2 px-3.5 py-1.5 rounded-xl text-xs font-bold border border-emerald-200 transition-colors flex items-center gap-1.5 ${
+                  className={`ml-2 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1.5 ${
                     isActive('/staff/terminal')
-                      ? 'bg-emerald-500 text-white border-emerald-500'
-                      : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                      ? 'bg-gradient-to-r from-[#F6C453] to-[#E08A2E] text-[#241208] border-[#F6C453]'
+                      : 'bg-amber-400/15 text-[#F6C453] border-amber-300/30 hover:bg-amber-400/25'
                   }`}
                 >
                   <Award className="w-3.5 h-3.5" />
@@ -105,28 +118,28 @@ export const Navbar = () => {
               </>
             )}
 
-            {role === 'STAFF' && (
+            {normalizedRole === ROLES.CASHIER && (
               <Link
                 to="/staff/terminal"
                 className="px-4 py-1.5 rounded-xl text-sm font-bold bg-emerald-500 text-white shadow-sm flex items-center gap-1.5"
               >
                 <Award className="w-4 h-4" />
-                Staff Stamp Terminal
+                Cashier Stamp Terminal
               </Link>
             )}
 
-            {role === 'CUSTOMER' && (
+            {normalizedRole === ROLES.CUSTOMER && (
               <>
                 <Link
-                  to="/b/bliss-cafe/card/card-1"
+                  to="/my-cards"
                   className={`px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-colors flex items-center gap-1.5 ${
-                    location.pathname.includes('/card/')
+                    isActive('/my-cards') || location.pathname.includes('/card/')
                       ? 'bg-emerald-500 text-white shadow-sm'
                       : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50'
                   }`}
                 >
                   <Smartphone className="w-4 h-4" />
-                  My Stamp Card
+                  My Cards
                 </Link>
                 <Link
                   to="/b/bliss-cafe"
@@ -145,17 +158,35 @@ export const Navbar = () => {
           {/* Right User Profile & Sign Out */}
           <div className="hidden md:flex items-center gap-3">
             {user && (
-              <div className="flex items-center gap-3 pl-3 border-l border-emerald-100">
+              <div
+                className={`flex items-center gap-3 pl-3 border-l ${
+                  isCafeTheme ? 'border-amber-300/20' : 'border-emerald-100'
+                }`}
+              >
                 <div className="text-right">
-                  <div className="text-xs font-bold text-slate-800">{user.fullName}</div>
-                  <div className="text-[10px] text-emerald-600 font-bold uppercase tracking-wide">
-                    {user.role?.replace('_', ' ')}
+                  <div
+                    className={`text-xs font-bold ${
+                      isCafeTheme ? 'text-[#FFF7EA]' : 'text-slate-800'
+                    }`}
+                  >
+                    {user.fullName}
+                  </div>
+                  <div
+                    className={`text-[10px] font-bold uppercase tracking-wide ${
+                      isCafeTheme ? 'text-[#F6C453]' : 'text-emerald-600'
+                    }`}
+                  >
+                    {getRoleLabel(normalizedRole)}
                   </div>
                 </div>
                 <button
                   onClick={handleLogout}
                   title="Sign out"
-                  className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-emerald-100 hover:border-red-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    isCafeTheme
+                      ? 'bg-white/10 hover:bg-red-500/20 text-[#F4DEC1] hover:text-red-200 border-amber-200/20 hover:border-red-400/35'
+                      : 'bg-emerald-50 hover:bg-red-50 text-slate-600 hover:text-red-600 border-emerald-100 hover:border-red-200'
+                  }`}
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   Logout
@@ -168,7 +199,11 @@ export const Navbar = () => {
           <div className="flex md:hidden items-center">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 text-slate-700 hover:bg-emerald-50 rounded-lg cursor-pointer"
+              className={`p-2 rounded-lg cursor-pointer ${
+                isCafeTheme
+                  ? 'text-[#FFF7EA] hover:bg-white/10'
+                  : 'text-slate-700 hover:bg-emerald-50'
+              }`}
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -178,43 +213,57 @@ export const Navbar = () => {
 
       {/* Mobile Dropdown Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-b border-emerald-100 px-4 pt-2 pb-5 space-y-2 shadow-lg">
-          {role === 'BUSINESS_OWNER' && (
+        <div
+          className={`md:hidden px-4 pt-2 pb-5 space-y-2 shadow-lg border-b ${
+            isCafeTheme
+              ? 'bg-[#28160D] border-amber-400/20 text-[#F5E4CA]'
+              : 'bg-white border-emerald-100'
+          }`}
+        >
+          {isManagerOrOwner(normalizedRole) && (
             <>
-              <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-emerald-50">
+              <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold hover:bg-white/10">
                 Dashboard
               </Link>
-              <Link to="/dashboard/campaign" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-emerald-50">
-                Campaign Manager
-              </Link>
-              <Link to="/dashboard/staff" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-emerald-50">
-                Staff Management
-              </Link>
-              <Link to="/dashboard/customers" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-emerald-50">
+              {isOwnerRole(normalizedRole) && (
+                <>
+                  <Link to="/dashboard/campaign" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold hover:bg-white/10">
+                    Campaign Manager
+                  </Link>
+                  <Link to="/dashboard/staff" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold hover:bg-white/10">
+                    Staff Management
+                  </Link>
+                </>
+              )}
+              <Link to="/dashboard/customers" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold hover:bg-white/10">
                 Customers
               </Link>
-              <Link to="/dashboard/audit" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-emerald-50">
-                Audit Logs
-              </Link>
-              <Link to="/dashboard/settings" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-emerald-50">
-                Business Settings
-              </Link>
-              <Link to="/staff/terminal" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
+              {isOwnerRole(normalizedRole) && (
+                <>
+                  <Link to="/dashboard/audit" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold hover:bg-white/10">
+                    Audit Logs
+                  </Link>
+                  <Link to="/dashboard/settings" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold hover:bg-white/10">
+                    Business Settings
+                  </Link>
+                </>
+              )}
+              <Link to="/staff/terminal" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold text-[#F6C453] hover:bg-white/10">
                 Counter Terminal
               </Link>
             </>
           )}
 
-          {role === 'STAFF' && (
+          {normalizedRole === ROLES.CASHIER && (
             <Link to="/staff/terminal" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-bold text-emerald-700 bg-emerald-50">
-              Staff Stamp Terminal
+              Cashier Stamp Terminal
             </Link>
           )}
 
-          {role === 'CUSTOMER' && (
+          {normalizedRole === ROLES.CUSTOMER && (
             <>
-              <Link to="/b/bliss-cafe/card/card-1" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-bold text-emerald-700 bg-emerald-50">
-                My Stamp Card
+              <Link to="/my-cards" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-bold text-emerald-700 bg-emerald-50">
+                My Cards
               </Link>
               <Link to="/b/bliss-cafe" onClick={() => setMobileMenuOpen(false)} className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-emerald-50">
                 Shop Rewards Page
@@ -222,14 +271,22 @@ export const Navbar = () => {
             </>
           )}
 
-          <div className="pt-2 border-t border-emerald-100 flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">{user?.fullName}</span>
+          <div
+            className={`pt-2 border-t flex items-center justify-between ${
+              isCafeTheme ? 'border-amber-300/20' : 'border-emerald-100'
+            }`}
+          >
+            <span className={`text-xs font-semibold ${isCafeTheme ? 'text-[#E2C6A3]' : 'text-slate-500'}`}>
+              {user?.fullName} ({getRoleLabel(normalizedRole)})
+            </span>
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
                 handleLogout();
               }}
-              className="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-bold flex items-center gap-1 cursor-pointer"
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer ${
+                isCafeTheme ? 'bg-red-500/20 text-red-200' : 'bg-red-50 text-red-600'
+              }`}
             >
               <LogOut className="w-3.5 h-3.5" /> Logout
             </button>

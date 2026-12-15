@@ -4,7 +4,7 @@ import {
   Sparkles, Coffee, ArrowRight, 
   ShieldCheck, MapPin, Loader2
 } from 'lucide-react';
-import { api } from '../../api/client';
+import { api, extractApiError, isBackendOfflineError } from '../../api/client';
 import { useToast } from '../../context/useToast';
 import { PerkMitraLogo } from '../../components/common/PerkMitraLogo';
 
@@ -96,7 +96,11 @@ export const BusinessLandingPage = () => {
 
       toast.success(`Welcome to ${business.name}!`);
       navigate(`/b/${slug || business.slug || 'bliss-cafe'}/card/${card.id}`);
-    } catch {
+    } catch (err) {
+      if (!isBackendOfflineError(err)) {
+        toast.error(extractApiError(err, 'Could not enroll loyalty card.'));
+        return;
+      }
       toast.success(`Opening your ${business.name} loyalty card!`);
       navigate(`/b/${slug || business.slug || 'bliss-cafe'}/card/card-1`);
     } finally {

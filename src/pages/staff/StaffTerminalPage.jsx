@@ -5,7 +5,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/useAuth';
 import { useToast } from '../../context/useToast';
-import { api } from '../../api/client';
+import { getRoleLabel } from '../../constants/roles';
+import { api, extractApiError, isBackendOfflineError } from '../../api/client';
 import { QrScanner } from '../../components/qr/QrScanner';
 
 export const StaffTerminalPage = () => {
@@ -90,7 +91,11 @@ export const StaffTerminalPage = () => {
       toast.success(
         `★ 1 Stamp awarded to ${updatedCard.customerName}! (${updatedCard.stampsEarned}/${updatedCard.stampsRequired})`
       );
-    } catch {
+    } catch (err) {
+      if (!isBackendOfflineError(err)) {
+        toast.error(extractApiError(err, 'Could not issue stamp.'));
+        return;
+      }
       const updatedCard = {
         ...selectedCard,
         stampsEarned: selectedCard.stampsEarned + 1,
@@ -109,19 +114,23 @@ export const StaffTerminalPage = () => {
     try {
       setRedeeming(true);
       await api.staff.redeemReward('rew-1');
-    } catch {
-      // Fallback local reset for interactive preview
-    } finally {
-      setSelectedCard({
-        ...selectedCard,
-        stampsEarned: 0,
-      });
-      setShowRedeemModal(false);
-      setRedeeming(false);
-      toast.success(
-        `🎉 Reward redeemed for ${selectedCard.customerName}! Stamps reset to 0 for next cycle.`
-      );
+    } catch (err) {
+      if (!isBackendOfflineError(err)) {
+        setShowRedeemModal(false);
+        setRedeeming(false);
+        toast.error(extractApiError(err, 'Could not redeem reward.'));
+        return;
+      }
     }
+    setSelectedCard({
+      ...selectedCard,
+      stampsEarned: 0,
+    });
+    setShowRedeemModal(false);
+    setRedeeming(false);
+    toast.success(
+      `🎉 Reward redeemed for ${selectedCard.customerName}! Stamps reset to 0 for next cycle.`
+    );
   };
 
   const isRewardReady = selectedCard ? selectedCard.stampsEarned >= selectedCard.stampsRequired : false;
@@ -138,7 +147,7 @@ export const StaffTerminalPage = () => {
           <div>
             <div className="text-xs font-bold text-emerald-950">Staff Counter Terminal</div>
             <div className="text-[11px] text-emerald-600 font-semibold">
-              Operator: {user?.fullName || 'Amit Cashier'} • MG Road
+              {getRoleLabel(user?.role)}: {user?.fullName || 'Amit Cashier'} • MG Road
             </div>
           </div>
         </div>

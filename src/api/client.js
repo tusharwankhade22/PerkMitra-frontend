@@ -1,4 +1,12 @@
 import axios from 'axios';
+import {
+  unwrapApiResponse,
+  extractApiError,
+  extractFieldErrors,
+  isBackendOfflineError,
+} from './apiResponse';
+
+export { extractApiError, extractFieldErrors, isBackendOfflineError };
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
 
@@ -22,8 +30,13 @@ apiClient.interceptors.request.use(
 );
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    response.data = unwrapApiResponse(response.data);
+    return response;
+  },
   (error) => {
+    error.userMessage = extractApiError(error, 'Request failed');
+    error.fieldErrors = extractFieldErrors(error);
     if (error.response?.status === 401) {
       localStorage.removeItem('perkmitra_token');
       localStorage.removeItem('perkmitra_active_user');
@@ -43,6 +56,14 @@ export const api = {
     },
     async login(data) {
       const res = await apiClient.post('/auth/login', data);
+      return res.data;
+    },
+    async requestOtp(data) {
+      const res = await apiClient.post('/auth/otp/request', data);
+      return res.data;
+    },
+    async verifyOtp(data) {
+      const res = await apiClient.post('/auth/otp/verify', data);
       return res.data;
     },
     async refreshToken(refreshToken) {
@@ -70,6 +91,13 @@ export const api = {
     },
     async recordConsent(data) {
       const res = await apiClient.post('/public/consent', data);
+      return res.data;
+    },
+  },
+
+  customer: {
+    async getMyCards() {
+      const res = await apiClient.get('/customer/cards');
       return res.data;
     },
   },
