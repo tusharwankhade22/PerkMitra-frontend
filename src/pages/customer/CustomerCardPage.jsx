@@ -1,12 +1,15 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import confetti from 'canvas-confetti';
 import { 
   Sparkles, Star, Gift, Loader2,
-  MapPin, MessageCircle, ArrowRight, ShieldCheck, Camera, Globe
+  MapPin, MessageCircle, ArrowRight, ArrowLeft, ShieldCheck, Camera, Globe
 } from 'lucide-react';
 import { api } from '../../api/client';
+import { useAuth } from '../../context/useAuth';
+import { DEMO_CUSTOMER_CARDS } from '../../context/testAccounts';
+import { ROLES } from '../../constants/roles';
 import { PerkMitraLogo } from '../../components/common/PerkMitraLogo';
 
 const DEFAULT_SOCIAL_LINKS = {
@@ -18,13 +21,22 @@ const DEFAULT_SOCIAL_LINKS = {
 
 export const CustomerCardPage = () => {
   const { slug, cardId } = useParams();
+  const { role } = useAuth();
+
+  const matchedDemoCard = useMemo(
+    () => DEMO_CUSTOMER_CARDS.find((c) => c.id === cardId) || DEMO_CUSTOMER_CARDS[0],
+    [cardId]
+  );
 
   const [businessName, setBusinessName] = useState(() => {
+    if (matchedDemoCard?.businessName && cardId !== 'card-1') {
+      return matchedDemoCard.businessName;
+    }
     try {
       const saved = localStorage.getItem('perkmitra_business');
-      return saved ? JSON.parse(saved).name : 'Bliss Artisan Cafe';
+      return saved ? JSON.parse(saved).name : matchedDemoCard.businessName || 'Bliss Artisan Cafe';
     } catch {
-      return 'Bliss Artisan Cafe';
+      return matchedDemoCard.businessName || 'Bliss Artisan Cafe';
     }
   });
 
@@ -37,20 +49,7 @@ export const CustomerCardPage = () => {
     }
   });
 
-  const [card, setCard] = useState({
-    id: cardId || 'card-1',
-    businessId: 'b-001',
-    campaignId: 'c-001',
-    customerId: 'cust-1',
-    customerName: 'Rahul Sharma',
-    customerPhone: '9876543210',
-    campaignName: 'Coffee Lovers VIP Perk',
-    rewardDescription: '1 Free Artisan Coffee or Specialty Pastry',
-    stampsRequired: 8,
-    stampsEarned: 6,
-    status: 'ACTIVE',
-    issuedAt: new Date().toISOString(),
-  });
+  const [card, setCard] = useState(matchedDemoCard);
 
   const [loading, setLoading] = useState(true);
 
@@ -110,9 +109,19 @@ export const CustomerCardPage = () => {
       
       {/* Top Business Header */}
       <div className="w-full max-w-md mx-auto mb-6 text-center">
+        {role === ROLES.CUSTOMER && (
+          <div className="mb-3 flex justify-start">
+            <Link
+              to="/my-cards"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-900 bg-white px-3 py-1.5 rounded-xl border border-emerald-200 shadow-sm"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Back to My Cards
+            </Link>
+          </div>
+        )}
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 border border-emerald-200 text-xs text-emerald-800 font-semibold mb-2">
           <MapPin className="w-3.5 h-3.5 text-emerald-600" />
-          MG Road Branch • Bengaluru
+          {matchedDemoCard?.branchName || 'MG Road Branch • Bengaluru'}
         </div>
         <h1 className="text-2xl font-extrabold tracking-tight text-emerald-950">
           {businessName}

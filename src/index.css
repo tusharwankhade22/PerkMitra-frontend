@@ -190,3 +190,196 @@
 .animate-fade-slide-in {
   animation: fade-slide-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+/* =========================================================
+   Luxury 3D Café Atmosphere & Glassmorphism Login Styles
+   ========================================================= */
+.font-cafe-display {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+.font-cafe-sans {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.cafe-scene-bg {
+  background:
+    radial-gradient(ellipse 75% 55% at 18% 12%, rgba(246, 196, 83, 0.22) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 50% at 85% 20%, rgba(234, 123, 45, 0.20) 0%, transparent 58%),
+    radial-gradient(ellipse 80% 60% at 50% 100%, rgba(180, 105, 43, 0.28) 0%, transparent 65%),
+    linear-gradient(145deg, #1B100B 0%, #2C1A11 45%, #3B2316 78%, #22140D 100%);
+}
+
+.cafe-glass-card {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 248, 238, 0.94) 0%,
+    rgba(250, 236, 217, 0.89) 55%,
+    rgba(245, 224, 198, 0.92) 100%
+  );
+  border: 1px solid rgba(255, 228, 178, 0.72);
+  box-shadow:
+    0 28px 70px -15px rgba(10, 5, 2, 0.65),
+    0 12px 30px -10px rgba(198, 125, 59, 0.35),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(180, 105, 43, 0.18);
+  backdrop-filter: blur(22px);
+  border-radius: 1.75rem;
+}
+
+.cafe-dark-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(62, 36, 22, 0.66) 0%,
+    rgba(36, 20, 12, 0.78) 100%
+  );
+  border: 1px solid rgba(246, 196, 83, 0.24);
+  box-shadow:
+    0 24px 55px -12px rgba(8, 4, 2, 0.6),
+    inset 0 1px 0 rgba(255, 235, 200, 0.18);
+  backdrop-filter: blur(18px);
+}
+
+.cafe-cta-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #F6C453 0%, #E08A2E 52%, #B85D19 100%);
+  color: #1F1109;
+  font-weight: 800;
+  border-radius: 0.95rem;
+  box-shadow:
+    0 12px 28px -6px rgba(224, 138, 46, 0.55),
+    inset 0 1px 1px rgba(255, 248, 225, 0.75),
+    inset 0 -2px 0 rgba(120, 53, 15, 0.35);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.cafe-cta-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cafe-cta-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow:
+    0 18px 34px -6px rgba(246, 196, 83, 0.52),
+    inset 0 1px 1px rgba(255, 250, 235, 0.85);
+}
+
+.cafe-cta-btn:hover:not(:disabled)::after {
+  left: 145%;
+}
+
+.cafe-cta-btn:active:not(:disabled) {
+  transform: translateY(0px) scale(0.99);
+}
+
+@keyframes cafe-bean-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(8deg);
+  }
+}
+
+@keyframes cafe-bean-float-alt {
+  0%, 100% {
+    transform: translateY(0px) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(12px) rotate(6deg);
+  }
+}
+
+@keyframes cafe-steam-plume {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scaleX(0.92);
+  }
+  35% {
+    opacity: 0.75;
+  }
+  75% {
+    opacity: 0.4;
+    transform: translateY(-14px) scaleX(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-24px) scaleX(1.15);
+  }
+}
+
+@keyframes cafe-3d-tilt {
+  0%, 100% {
+    transform: perspective(900px) rotateY(-5deg) rotateX(3deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(900px) rotateY(4deg) rotateX(-2deg) translateY(-6px);
+  }
+}
+
+.animate-cafe-bean {
+  animation: cafe-bean-float 6.5s ease-in-out infinite;
+}
+
+.animate-cafe-bean-alt {
+  animation: cafe-bean-float-alt 7.8s ease-in-out infinite;
+}
+
+.animate-cafe-steam-1 {
+  animation: cafe-steam-plume 3.2s ease-out infinite;
+}
+
+.animate-cafe-steam-2 {
+  animation: cafe-steam-plume 3.2s ease-out 1.1s infinite;
+}
+
+.animate-cafe-steam-3 {
+  animation: cafe-steam-plume 3.2s ease-out 2.1s infinite;
+}
+
+.animate-cafe-3d-card {
+  animation: cafe-3d-tilt 7s ease-in-out infinite;
+  transition: transform 0.35s ease;
+}
+
+.animate-cafe-3d-card:hover {
+  animation-play-state: paused;
+  transform: perspective(900px) rotateY(0deg) rotateX(0deg) translateY(-4px) scale(1.02);
+}
+
+/* Luxury Café Owner Dashboard Surfaces */
+.cafe-owner-hero {
+  background:
+    radial-gradient(ellipse 65% 85% at 88% 15%, rgba(246, 196, 83, 0.25) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 75% at 10% 95%, rgba(224, 138, 46, 0.22) 0%, transparent 62%),
+    linear-gradient(135deg, #24130B 0%, #3E2112 52%, #59301A 100%);
+  border: 1px solid rgba(246, 196, 83, 0.28);
+  box-shadow:
+    0 24px 54px -12px rgba(26, 12, 5, 0.42),
+    inset 0 1px 0 rgba(255, 240, 210, 0.22);
+  border-radius: 1.75rem;
+}
+
+.cafe-owner-card {
+  background: linear-gradient(160deg, rgba(255, 252, 247, 0.96) 0%, rgba(250, 239, 224, 0.92) 100%);
+  border: 1px solid rgba(206, 160, 108, 0.35);
+  box-shadow:
+    0 12px 32px -8px rgba(72, 38, 16, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  border-radius: 1.35rem;
+}

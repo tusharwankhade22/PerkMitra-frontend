@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import { Store, Mail, Lock, User, ArrowRight } from 'lucide-react';
-import { api } from '../../api/client';
+import { api, extractApiError, isBackendOfflineError } from '../../api/client';
+import { useToast } from '../../context/useToast';
 import { PerkMitraLogo } from '../../components/common/PerkMitraLogo';
 
 export const RegisterPage = () => {
   const { login, registerLocalFallback } = useAuth();
   const navigate = useNavigate();
+  const toast = useToast();
 
   const [fullName, setFullName] = useState('');
   const [businessName, setBusinessName] = useState('');
@@ -33,9 +35,15 @@ export const RegisterPage = () => {
         businessSlug: businessSlug || 'my-shop',
       });
       await login(email, password);
-    } catch {
+      setLoading(false);
+      navigate('/dashboard');
+    } catch (err) {
+      if (!isBackendOfflineError(err)) {
+        setLoading(false);
+        toast.error(extractApiError(err, 'Could not register business.'));
+        return;
+      }
       registerLocalFallback(fullName, email);
-    } finally {
       setLoading(false);
       navigate('/dashboard');
     }

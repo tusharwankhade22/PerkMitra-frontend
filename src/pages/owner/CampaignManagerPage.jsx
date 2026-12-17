@@ -3,7 +3,7 @@ import {
   Sparkles, Gift, CheckCircle2, 
   Star, Save, ShieldAlert
 } from 'lucide-react';
-import { api } from '../../api/client';
+import { api, extractApiError, isBackendOfflineError } from '../../api/client';
 import { useToast } from '../../context/useToast';
 
 export const CampaignManagerPage = () => {
@@ -43,7 +43,11 @@ export const CampaignManagerPage = () => {
       toast.success('Loyalty campaign updated & live!');
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
-      console.warn('Saved campaign locally:', err);
+      if (!isBackendOfflineError(err)) {
+        toast.error(extractApiError(err, 'Could not save campaign.'));
+        return;
+      }
+      console.warn('Backend offline; saved campaign locally:', err);
       setSuccess(true);
       toast.success('Loyalty campaign saved!');
       setTimeout(() => setSuccess(false), 3000);

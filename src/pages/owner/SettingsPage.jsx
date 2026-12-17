@@ -3,7 +3,7 @@ import {
   Store, MapPin, Share2, Save, Plus, CheckCircle2,
   Globe, Camera, MessageCircle, Star, Phone, Mail
 } from 'lucide-react';
-import { api } from '../../api/client';
+import { api, extractApiError, isBackendOfflineError } from '../../api/client';
 import { useToast } from '../../context/useToast';
 
 const DEFAULT_PROFILE = {
@@ -92,13 +92,16 @@ export const SettingsPage = () => {
     setSavingProfile(true);
     try {
       await api.owner.updateBusinessProfile(profile);
-    } catch {
-      // Save locally for preview consistency
-    } finally {
-      localStorage.setItem('perkmitra_business', JSON.stringify(profile));
-      setSavingProfile(false);
-      toast.success('Business profile saved successfully!');
+    } catch (err) {
+      if (!isBackendOfflineError(err)) {
+        setSavingProfile(false);
+        toast.error(extractApiError(err, 'Could not save business profile.'));
+        return;
+      }
     }
+    localStorage.setItem('perkmitra_business', JSON.stringify(profile));
+    setSavingProfile(false);
+    toast.success('Business profile saved successfully!');
   };
 
   const handleAddBranch = async (e) => {
@@ -114,8 +117,11 @@ export const SettingsPage = () => {
     try {
       const res = await api.owner.createBranch(created);
       if (res && res.id) created = res;
-    } catch {
-      // Keep local created branch
+    } catch (err) {
+      if (!isBackendOfflineError(err)) {
+        toast.error(extractApiError(err, 'Could not add branch.'));
+        return;
+      }
     }
     const updated = [...branches, created];
     setBranches(updated);
@@ -150,13 +156,16 @@ export const SettingsPage = () => {
 
     try {
       await api.owner.updateSocialLinks(payload);
-    } catch {
-      // Save locally for Customer Card booster preview
-    } finally {
-      localStorage.setItem('perkmitra_social_links', JSON.stringify(socials));
-      setSavingSocials(false);
-      toast.success('Social & Google Review links updated!');
+    } catch (err) {
+      if (!isBackendOfflineError(err)) {
+        setSavingSocials(false);
+        toast.error(extractApiError(err, 'Could not save social links.'));
+        return;
+      }
     }
+    localStorage.setItem('perkmitra_social_links', JSON.stringify(socials));
+    setSavingSocials(false);
+    toast.success('Social & Google Review links updated!');
   };
 
   return (

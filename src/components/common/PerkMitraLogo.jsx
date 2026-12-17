@@ -8,7 +8,11 @@ export const PerkMitraLogo = ({
   size = 'md',
   showTagline = false,
   iconOnly = false,
+  variant = 'default',
 }) => {
+  const isCafe = variant === 'cafe';
+  const isCafeLight = variant === 'cafe-light';
+  const isWarmBadge = isCafe || isCafeLight;
   const iconDimensions =
     size === 'xl'
       ? 'w-24 h-24'
@@ -36,8 +40,12 @@ export const PerkMitraLogo = ({
       <div
         className={`${iconDimensions} relative shrink-0 animate-logo-enter transition-transform duration-300 group-hover:scale-105`}
       >
-        {/* Soft Radiant Mint Halo behind Logo */}
-        <div className="absolute inset-1 rounded-2xl bg-emerald-300/35 blur-md pointer-events-none" />
+        {/* Soft Radiant Halo behind Logo */}
+        <div
+          className={`absolute inset-1 rounded-2xl blur-md pointer-events-none ${
+            isWarmBadge ? 'bg-amber-400/40' : 'bg-emerald-300/35'
+          }`}
+        />
 
         <svg
           viewBox="0 0 80 80"
@@ -51,6 +59,11 @@ export const PerkMitraLogo = ({
               <stop offset="0%" stopColor="#34D399" />
               <stop offset="55%" stopColor="#10B981" />
               <stop offset="100%" stopColor="#059669" />
+            </linearGradient>
+            <linearGradient id="pmCafeRoast" x1="8" y1="8" x2="72" y2="72" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#E08A2E" />
+              <stop offset="52%" stopColor="#9A501A" />
+              <stop offset="100%" stopColor="#3E2012" />
             </linearGradient>
             <linearGradient id="pmGoldStar" x1="48" y1="4" x2="74" y2="28" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#FFE566" />
@@ -66,7 +79,7 @@ export const PerkMitraLogo = ({
             width="62"
             height="62"
             rx="20"
-            fill="url(#pmFreshGreen)"
+            fill={isWarmBadge ? 'url(#pmCafeRoast)' : 'url(#pmFreshGreen)'}
           />
 
           {/* Top Glossy Specular Sheen */}
@@ -104,7 +117,7 @@ export const PerkMitraLogo = ({
           {/* Saucer / Base */}
           <path
             d="M20 60.5H50"
-            stroke="#D1FAE5"
+            stroke={isWarmBadge ? '#FDE6B6' : '#D1FAE5'}
             strokeWidth="3"
             strokeLinecap="round"
           />
@@ -145,12 +158,36 @@ export const PerkMitraLogo = ({
       {!iconOnly && (
         <div className="flex flex-col leading-none">
           <div className={`${textSize} font-extrabold tracking-tight flex items-center ${size === 'xl' ? 'justify-center' : ''}`}>
-            <span className="text-emerald-900">Perk</span>
-            <span className="text-emerald-500">Mitra</span>
+            <span
+              className={
+                isCafe
+                  ? 'text-[#FFF6E8] font-cafe-display'
+                  : isCafeLight
+                    ? 'text-[#2B170C] font-cafe-display'
+                    : 'text-emerald-900'
+              }
+            >
+              Perk
+            </span>
+            <span
+              className={
+                isCafe
+                  ? 'text-[#F6C453] font-cafe-display'
+                  : isCafeLight
+                    ? 'text-[#B85D19] font-cafe-display'
+                    : 'text-emerald-500'
+              }
+            >
+              Mitra
+            </span>
             <span className="ml-1 inline-block w-2 h-2 rounded-full bg-[#FFB800] self-start mt-1 animate-pulse" />
           </div>
           {showTagline && (
-            <span className={`${taglineSize} font-bold tracking-widest uppercase mt-1 text-emerald-600`}>
+            <span
+              className={`${taglineSize} font-bold tracking-widest uppercase mt-1 ${
+                isCafe ? 'text-[#E7C294]' : isCafeLight ? 'text-[#8C5327]' : 'text-emerald-600'
+              }`}
+            >
               Visit • Collect • Redeem
             </span>
           )}
